@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kirana Ledger: Voice Udhaar</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <h1>Kirana Ledger</h1>
+    <nav class="tabs">
+      <button class="tab active" data-tab="ledger">Ledger</button>
+      <button class="tab" data-tab="reminders">Month-end</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="ledger" class="panel">
+      <h2>Customers</h2>
+      <div id="customers" class="cards"></div>
+      <h2>Recent entries</h2>
+      <ul id="recent" class="recent"></ul>
+    </section>
+
+    <section id="reminders" class="panel" hidden>
+      <h2>Shop UPI ID</h2>
+      <div class="row">
+        <input id="upi-input" type="text" placeholder="yourname@upi" autocomplete="off">
+        <button id="upi-save" class="btn">Save</button>
+      </div>
+      <p id="upi-status" class="hint"></p>
+      <h2>Pending balances</h2>
+      <div id="reminder-list"></div>
+    </section>
+  </main>
+
+  <div id="confirm" class="confirm" hidden>
+    <p id="confirm-text"></p>
+    <div class="row">
+      <button id="btn-yes" class="btn big yes">Haan</button>
+      <button id="btn-no" class="btn big no">Nahi</button>
+    </div>
+  </div>
+
+  <div id="fallback" class="fallback" hidden>
+    <p>Voice kaam nahi kar raha. Yahan likh dijiye:</p>
+    <div class="row">
+      <input id="fallback-input" type="text" placeholder="Jaise: Sharma ji ne 350 udhaar" autocomplete="off">
+      <button id="fallback-send" class="btn">Bhejein</button>
+    </div>
+  </div>
+
+  <footer class="bottom">
+    <p id="status" class="status">Mic dabaiye aur boliye</p>
+    <p id="said" class="said"></p>
+    <button id="mic" class="mic" aria-label="Bolein">Bolein</button>
+  </footer>
+
+  <details id="demo" class="demo">
+    <summary>Demo simulator (test without a mic)</summary>
+    <div class="demo-buttons">
+      <button class="btn small" data-utt="Sharma ji ne 350 ka saman liya, udhaar">Udhaar 350</button>
+      <button class="btn small" data-utt="Sharma ne 200 jama kiye">Jama 200</button>
+      <button class="btn small" data-utt="Sharma ji ka kitna baaki hai?">Balance</button>
+      <button class="btn small" data-utt="Kisi ne 150 liya">Unclear input</button>
+      <button class="btn small" data-utt="haan">Haan (confirm)</button>
+      <button class="btn small" data-utt="galat ho gaya, undo">Undo</button>
+      <button class="btn small" id="sim-fail">Simulate 2x mic fail</button>
+      <button class="btn small" id="reset-data">Reset demo data</button>
+    </div>
+  </details>
+
+  <script src="parser.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

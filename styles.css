@@ -1,0 +1,155 @@
+/* Plain, high-contrast, large touch targets. Clarity over decoration. */
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, "Segoe UI", Arial, sans-serif;
+  font-size: 18px;
+  color: #111;
+  background: #fff;
+  padding-bottom: 260px;
+}
+
+h1 { font-size: 24px; margin: 0; }
+h2 { font-size: 20px; margin: 20px 0 10px; }
+
+.top {
+  padding: 12px 16px;
+  border-bottom: 2px solid #111;
+}
+
+.tabs { display: flex; gap: 8px; margin-top: 10px; }
+
+.tab {
+  flex: 1;
+  font-size: 18px;
+  padding: 10px;
+  border: 2px solid #111;
+  background: #fff;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.tab.active { background: #111; color: #fff; }
+
+main { padding: 0 16px; }
+.panel[hidden] { display: none; }
+
+/* Customer cards */
+.cards { display: grid; gap: 10px; }
+.card {
+  border: 2px solid #ccc;
+  border-radius: 10px;
+  padding: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.card .name { font-size: 20px; font-weight: 600; }
+.card .amount { font-size: 24px; font-weight: 700; }
+.card.owed .amount { color: #c62828; }       /* Red: udhaar balance owed */
+.card.clear .amount { color: #2e7d32; }      /* Green: nothing owed */
+.card.highlight { border-color: #111; box-shadow: 0 0 0 3px #111; }
+
+.recent { list-style: none; padding: 0; margin: 0; }
+.recent li { padding: 8px 0; border-bottom: 1px solid #ddd; }
+.recent .udhaar { color: #c62828; font-weight: 600; }
+.recent .jama { color: #2e7d32; font-weight: 600; }
+
+/* Buttons and inputs */
+.btn {
+  min-height: 48px;
+  padding: 10px 16px;
+  font-size: 18px;
+  border: 2px solid #111;
+  background: #fff;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.btn.big { min-width: 130px; min-height: 60px; font-size: 22px; }
+.btn.yes { background: #2e7d32; color: #fff; border-color: #2e7d32; }
+.btn.no { background: #c62828; color: #fff; border-color: #c62828; }
+.btn.small { min-height: 40px; font-size: 16px; padding: 6px 10px; }
+
+input[type="text"] {
+  flex: 1;
+  min-height: 48px;
+  font-size: 18px;
+  padding: 8px 12px;
+  border: 2px solid #111;
+  border-radius: 8px;
+}
+
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.hint { color: #555; font-size: 16px; }
+
+/* Reminder cards */
+.reminder {
+  border: 2px solid #ccc;
+  border-radius: 10px;
+  padding: 14px;
+  margin-bottom: 12px;
+}
+.reminder .qr { margin: 10px 0; }
+.reminder .qr img, .reminder .qr canvas { width: 140px; height: 140px; }
+.sent-label { color: #2e7d32; font-weight: 700; }
+
+/* Confirm and fallback panels */
+.confirm, .fallback {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 170px;
+  margin: 0 12px;
+  background: #fff;
+  border: 3px solid #111;
+  border-radius: 12px;
+  padding: 14px;
+  font-size: 20px;
+  z-index: 10;
+}
+.confirm[hidden], .fallback[hidden] { display: none; }
+.confirm p, .fallback p { margin: 0 0 12px; }
+
+/* Bottom voice bar */
+.bottom {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #111;
+  color: #fff;
+  padding: 12px 16px 16px;
+  text-align: center;
+}
+.status { font-size: 20px; margin: 0 0 4px; font-weight: 600; }
+.said { font-size: 16px; min-height: 22px; margin: 0 0 10px; opacity: 0.85; }
+
+.mic {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  border: 4px solid #fff;
+  background: #fff;
+  color: #111;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.mic.listening { background: #c62828; color: #fff; }
+
+/* Demo bar */
+.demo {
+  position: fixed;
+  top: 0;
+  right: 0;
+  max-width: 260px;
+  background: #f4f4f4;
+  border-left: 2px solid #111;
+  border-bottom: 2px solid #111;
+  padding: 6px 10px;
+  font-size: 14px;
+  z-index: 20;
+}
+.demo summary { cursor: pointer; font-weight: 600; }
+.demo-buttons { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+.demo-buttons .btn { width: 100%; text-align: left; }
