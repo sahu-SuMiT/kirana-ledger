@@ -86,8 +86,8 @@
     if (!text) return;
 
     if (state === 'CONFIRMING') {
-      if (/\b(haan|ha|yes|theek hai|save karo|ok)\b/.test(text)) return confirmYes();
-      if (/\b(nahi|galat|no)\b/.test(text)) return confirmNo();
+      if (/\b(haan|han|ha|yes|theek hai|thik hai|theek|thik|save karo|ok)\b/.test(text)) return confirmYes();
+      if (/\b(nahi|nahin|galat|no)\b/.test(text)) return confirmNo();
       return say('Haan ya nahi boliye.');
     }
     if (state === 'EDITING') return applyEdit(text);
@@ -99,22 +99,26 @@
 
     const customer = P.findCustomer(text, db.customers);
     const amount = P.parseAmount(text);
-    if (!intent && !customer && !amount) return say('Samajh nahi aaya. Dobara boliye.');
+    // A new name counts only with an amount or a type, so noise like "kuch nahin" is not a customer.
+    const newName = customer || (!intent && amount === null) ? null : P.extractNewName(text);
+    if (!intent && !customer && amount === null) return say('Samajh nahi aaya. Dobara boliye.');
 
     pending = {
       action: 'entry',
       customerId: customer ? customer.id : null,
+      newName,                 // a customer not yet in the ledger; created when saved
       amount: amount || null,
-      type: intent === 'udhaar' || intent === 'jama' ? intent : null
+      type: intent === 'udhaar' || intent === 'jama' ? intent : null,
+      awaiting: null
     };
     return resolvePending();
   }
 
   // Asks for whatever is missing, one question at a time. Never guesses.
   function resolvePending() {
-    if (!pending.customerId) return ask('Kiska naam likhna hai?');
-    if (!pending.amount) return ask('Kitne rupaye?');
-    if (!pending.type) return ask('Udhaar hai ya jama?');
+    if (!pending.customerId && !pending.newName) { pending.awaiting = 'name'; return ask('Kiska naam likhna hai?'); }
+    if (!pending.amount) { pending.awaiting = 'amount'; return ask('Kitne rupaye?'); }
+    if (!pending.type) { pending.awaiting = 'type'; return ask('Udhaar hai ya jama?'); }
     return askConfirm();
   }
 
@@ -124,16 +128,25 @@
     const customer = P.findCustomer(text, db.customers);
     const amount = P.parseAmount(text);
     const intent = P.detectIntent(text);
-    if (customer) pending.customerId = customer.id;
+    if (customer) {
+      pending.customerId = customer.id;
+      pending.newName = null;
+    } else if (pending.awaiting === 'name') {
+      const newName = P.extractNewName(text);
+      if (newName) pending.newName = newName;
+    }
     if (amount) pending.amount = amount;
     if (intent === 'udhaar' || intent === 'jama') pending.type = intent;
     resolvePending();
   }
 
+  function pendingName() {
+    return pending.customerId ? getCustomer(pending.customerId).name : pending.newName;
+  }
+
   function askConfirm() {
-    const c = getCustomer(pending.customerId);
     const word = pending.type === 'udhaar' ? 'udhaar' : 'jama';
-    const line = `${c.name}, ${pending.amount} rupaye ${word}, theek hai?`;
+    const line = `${pendingName()}, ${pending.amount} rupaye ${word}, theek hai?`;
     setState('CONFIRMING');
     showConfirm(line);
     say(line);
@@ -154,7 +167,11 @@
       return finish('Undo ho gaya.');
     }
 
-    const c = getCustomer(pending.customerId);
+    let c = pending.customerId ? getCustomer(pending.customerId) : null;
+    if (!c) {
+      c = { id: 'c' + Date.now().toString(36), name: pending.newName, balance: 0 };
+      db.customers.push(c);
+    }
     const before = c.balance;
     const delta = pending.type === 'udhaar' ? pending.amount : -pending.amount;
     c.balance = Math.max(0, before + delta);
@@ -186,8 +203,10 @@
   function applyEdit(text) {
     const customer = P.findCustomer(text, db.customers);
     const amount = P.parseAmount(text);
-    if (!customer && !amount) return say('Naam ya rakam boliye.');
-    if (customer) pending.customerId = customer.id;
+    const newName = customer ? null : P.extractNewName(text);
+    if (!customer && !amount && !newName) return say('Naam ya rakam boliye.');
+    if (customer) { pending.customerId = customer.id; pending.newName = null; }
+    if (newName) { pending.customerId = null; pending.newName = newName; }
     if (amount) pending.amount = amount;
     askConfirm();
   }
@@ -242,7 +261,9 @@
       rec.onresult = (e) => {
         failures = 0;
         hideFallback();
-        handleUtterance(e.results[0][0].transcript);
+        const heard = e.results[0][0].transcript;
+        $('heard').textContent = `Suna: "${heard}"`;   // shows exactly what the recognizer returned
+        handleUtterance(heard);
       };
       rec.onerror = () => onFailure();
       rec.onend = () => { listening = false; renderStatus(); };

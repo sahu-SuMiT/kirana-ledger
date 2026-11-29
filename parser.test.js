@@ -35,4 +35,29 @@ assert.strictEqual(P.findCustomer('Verma bhai ne do sau jama', customers).id, 'c
 assert.strictEqual(P.findCustomer('Gupta aunty', customers).id, 'c3');
 assert.strictEqual(P.findCustomer('Kisi ne 150 liya', customers), null);
 
+// New customer names.
+assert.strictEqual(P.extractNewName('Rahul'), 'Rahul');
+assert.strictEqual(P.extractNewName('Rahul ne 350 udhaar'), 'Rahul');
+assert.strictEqual(P.extractNewName('rahul kumar ji'), 'Rahul Kumar');
+assert.strictEqual(P.extractNewName('Kisi ne 150 liya'), null);
+assert.strictEqual(P.extractNewName('dedh sau udhaar'), null);
+assert.strictEqual(P.extractNewName('haan'), null);
+
+// Hindi script (what the Hindi recognizer returns).
+assert.strictEqual(P.normalize('जमा'), 'jama');
+assert.strictEqual(P.detectIntent('शर्मा ने दो सौ जमा किए'), 'jama');
+assert.strictEqual(P.parseAmount('दो सौ'), 200);
+assert.strictEqual(P.parseAmount('डेढ़ सौ'), 150);
+assert.strictEqual(P.parseAmount('ढाई सौ'), 250);
+assert.strictEqual(P.parseAmount('साढ़े तीन सौ'), 350);
+assert.strictEqual(P.parseAmount('पांच सौ'), 500);
+assert.strictEqual(P.parseAmount('३५०'), 350);
+assert.strictEqual(P.detectIntent('शर्मा जी ने ३५० का सामान लिया उधार'), 'udhaar');
+assert.strictEqual(P.detectIntent('शर्मा जी का कितना बाकी है'), 'balance');
+assert.strictEqual(P.detectIntent('गलत हो गया, undo'), 'undo');
+assert.strictEqual(P.findCustomer('शर्मा जी ने पैसे दिए', customers).id, 'c1');
+assert.strictEqual(P.extractNewName('राहुल ने ३५० उधार'), 'Rahul');
+assert.strictEqual(P.normalize('हाँ'), 'han');
+assert.strictEqual(P.normalize('नहीं'), 'nahin');
+
 console.log('All parser tests passed.');
